@@ -1,0 +1,49 @@
+# Docker Compose setup for DeepAgents with PostgreSQL persistence.
+services:
+  postgres:
+    image: postgres:latest
+    container_name: deepagents-postgres
+    restart: unless-stopped
+    # Initialize the database with sensible defaults; override via environment if needed.
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-root}
+      POSTGRES_DB: ${POSTGRES_DB:-sagent}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      # Wait until PostgreSQL accepts connections before starting DeepAgents.
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
+  deepagents:
+    build:
+      context: .
+    container_name: deepagents-app
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    # Load API keys and other secrets from the existing .env file.
+    env_file:
+      - .env
+    environment:
+      # Override POSTGRES_URL so the app connects to the postgres service container.
+      POSTGRES_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-root}@postgres:5432/${POSTGRES_DB:-sagent}
+    ports:
+      - "8000:8000"
+    # Image already has dependencies installed; just run the API server.
+    command: uvicorn server:app --host 0.0.0.0 --port 8000
+    volumes:
+      - ./:/app
+    working_dir: /app
+
+volumes:
+  postgres_data:
+    # Named volume retains database state across container restarts.
+

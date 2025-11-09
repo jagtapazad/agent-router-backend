@@ -1,0 +1,10 @@
+{
+  "dependencies": ["."],
+  "graphs": {
+    "market_research": "market_research_agent:market_research_agent",
+    "scientific research": "scientific_research_agent:scientific_research_agent",
+    "normal search": "normal_search_agent:normal_search_agent",
+    "smart_router": "smart_router:app"
+  },
+  "env": ".env"
+}

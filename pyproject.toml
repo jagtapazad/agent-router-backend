@@ -1,0 +1,116 @@
+[tool.poetry]
+name = "deepagents"
+version = "0.2.5"
+description = "General purpose 'deep agent' with sub-agent spawning, todo list capabilities, and mock file system. Built on LangGraph."
+authors = ["LangChain AI"]
+readme = "README.md"
+packages = [
+    { include = "deepagents", from = "libs" },  # Core package lives under libs/
+    { include = "deepagents_cli", from = "libs/deepagents-cli" }  # CLI wrapper package
+]
+include = [
+    "libs/deepagents/**/*",
+    "libs/deepagents-cli/**/*"
+]
+
+[tool.poetry.dependencies]
+python = ">=3.11,<4.0"
+langchain-anthropic = "*"
+langchain = "*"
+langchain-core = "*"
+langchain-openai = "*"
+langgraph = "*"
+langgraph-cli = { version = ">=0.4.0", extras = ["inmem"] }  # In-memory checkpoint extras bundled
+langgraph-checkpoint-postgres = ">=0.0.15"
+langchain_community = ">=0.3.17"
+wcmatch = ">=8.0.0"
+python-dotenv = "*"
+requests = "*"
+beautifulsoup4 = "*"
+perplexityai = "*"
+fastapi = "*"
+uvicorn = "*"
+psycopg2-binary = "^2.9.10"
+parallel-web = "^0.3.3"
+
+[tool.poetry.group.test.dependencies]
+pytest = "*"
+pytest-cov = "*"
+pytest-xdist = "*"
+ruff = ">=0.12.2,<0.13.0"
+mypy = ">=1.18.1,<1.19.0"
+
+[tool.poetry.group.dev.dependencies]
+langchain-openai = "*"
+twine = "*"
+build = "*"
+
+[tool.poetry.scripts]
+deepagents-cli = "deepagents_cli.main:cli_main"  # Run the CLI entrypoint
+
+[tool.poetry.urls]
+homepage = "https://docs.langchain.com/oss/python/deepagents/overview"
+documentation = "https://reference.langchain.com/python/deepagents/"
+source = "https://github.com/langchain-ai/deepagents"
+twitter = "https://x.com/LangChainAI"
+slack = "https://www.langchain.com/join-community"
+reddit = "https://www.reddit.com/r/LangChain/"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.ruff]
+line-length = 150
+# Exclude any files that shouldn't be linted
+exclude = []
+
+[tool.ruff.format]
+docstring-code-format = true  # Formats code blocks in docstrings
+
+[tool.ruff.lint]
+select = [
+    "ALL"  # Enable all rules by default
+]
+ignore = [
+    "COM812",  # Messes with the formatter
+    "ISC001",  # Messes with the formatter
+    "PERF203", # Rarely useful
+    "SLF001",  # Private member access
+    "PLC0415", # Imports should be at the top. Not always desirable
+    "PLR0913", # Too many arguments in function definition
+    "PLC0414", # Inconsistent with how type checkers expect to be notified of intentional re-exports
+    "C901",    # Too complex
+]
+unfixable = ["B028"]  # Rules that shouldn't be auto-fixed
+
+[tool.ruff.lint.pyupgrade]
+keep-runtime-typing = true
+
+[tool.ruff.lint.flake8-annotations]
+allow-star-arg-any = true
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"  # Google-style docstrings
+ignore-var-parameters = true
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = [
+    "D1",      # Skip documentation rules in tests
+    "S101",    # Allow asserts in tests
+    "S311",    # Allow pseudo-random generators in tests
+    # Add more test-specific ignores
+]
+
+[tool.mypy]
+strict = true
+ignore_missing_imports = true
+enable_error_code = ["deprecated"]
+# Optional: reduce strictness if needed
+disallow_any_generics = false
+warn_return_any = false
+
+[tool.uv.workspace]
+members = [
+    "libs/deepagents-cli",
+]
